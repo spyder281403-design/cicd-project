@@ -5,7 +5,6 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                checkout scm
                 echo 'GitHub source code downloaded'
             }
         }
@@ -34,6 +33,16 @@ pipeline {
                 sh 'docker ps'
                 sh 'curl -I http://localhost:8081'
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'Application deployed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed! Check Console Output.'
         }
     }
 }
