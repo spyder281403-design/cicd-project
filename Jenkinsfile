@@ -6,25 +6,33 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-                echo 'GitHub code downloaded successfully'
+                echo 'GitHub source code downloaded'
             }
         }
 
-        stage('Build') {
+        stage('Build Docker Image') {
             steps {
-                echo 'Building Application'
+                sh 'docker build -t my-cicd-app:v3 .'
             }
         }
 
-        stage('Test') {
+        stage('Deploy Application') {
             steps {
-                echo 'Testing Application'
+                sh '''
+                    docker rm -f my-cicd-container || true
+
+                    docker run -d \
+                    --name my-cicd-container \
+                    -p 8081:80 \
+                    my-cicd-app:v3
+                '''
             }
         }
 
-        stage('Deploy') {
+        stage('Verify Deployment') {
             steps {
-                echo 'Deploying Application'
+                sh 'docker ps'
+                sh 'curl -I http://localhost:8081'
             }
         }
     }
